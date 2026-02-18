@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Apple HIG Design Tokens ─────────────────────────────────────────────── */
+:root {
+  --ios-bg-primary: #ffffff;
+  --ios-bg-secondary: #f2f2f7;
+  --ios-bg-tertiary: #ffffff;
+  --ios-label: #000000;
+  --ios-label-secondary: #3c3c43;
+  --ios-label-tertiary: #3c3c4399;
+  --ios-separator: #c6c6c8;
+  --ios-blue: #007aff;
+  --ios-green: #34c759;
+  --ios-red: #ff3b30;
+  --ios-orange: #ff9500;
+  --ios-yellow: #ffcc00;
+  --ios-purple: #af52de;
+  --ios-teal: #5ac8fa;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ios-bg-primary: #000000;
+    --ios-bg-secondary: #1c1c1e;
+    --ios-bg-tertiary: #2c2c2e;
+    --ios-label: #ffffff;
+    --ios-label-secondary: #ebebf5;
+    --ios-label-tertiary: #ebebf599;
+    --ios-separator: #38383a;
+  }
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--ios-bg-secondary);
+  color: var(--ios-label);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--ios-bg-secondary);
+  overscroll-behavior-y: none;
+}
+
+/* ─── Safe Area Utilities ──────────────────────────────────────────────────── */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ─── Scrollbar Hide ───────────────────────────────────────────────────────── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Large Title ──────────────────────────────────────────────────────────── */
+.large-title {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.title-1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.title-2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.headline {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.body-text {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.callout {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.subheadline {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.footnote {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.caption {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ─── Navigation bar ───────────────────────────────────────────────────────── */
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--ios-separator);
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-bar {
+    background: rgba(0, 0, 0, 0.85);
+  }
+}
+
+/* ─── Line clamp ───────────────────────────────────────────────────────────── */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ─── Selection ────────────────────────────────────────────────────────────── */
+::selection {
+  background-color: rgba(0, 122, 255, 0.25);
+}

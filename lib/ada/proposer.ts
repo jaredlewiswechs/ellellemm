@@ -108,16 +108,31 @@ function mockPropose(request: ProposalRequest): ProposalResponse {
 
   return {
     controlPoints,
-    reasoning: '[Mock Ada] puter.js not available — random proposal with perturbation.',
+    reasoning: '[Mock Ada] puter.js unavailable — using structured random proposal. Deploy to a live URL or open in a browser with puter.js access for real Ada.',
     raw: JSON.stringify({ controlPoints }),
     source: 'mock',
   }
 }
 
+/** Wait up to `timeout` ms for window.puter.ai to become available */
+async function waitForPuter(timeout = 12000): Promise<boolean> {
+  if (typeof window === 'undefined') return false
+  if (window.puter?.ai) return true
+  return new Promise((resolve) => {
+    const deadline = Date.now() + timeout
+    const poll = () => {
+      if (window.puter?.ai) { resolve(true); return }
+      if (Date.now() > deadline) { resolve(false); return }
+      setTimeout(poll, 150)
+    }
+    poll()
+  })
+}
+
 export async function adaPropose(request: ProposalRequest): Promise<ProposalResponse> {
-  // Check puter.js availability
-  if (typeof window === 'undefined' || !window.puter?.ai) {
-    console.warn('Ada: puter.js not available, using mock proposer')
+  const available = await waitForPuter(12000)
+  if (!available) {
+    console.warn('Ada: puter.js not available after 12s, using mock proposer')
     return mockPropose(request)
   }
 
@@ -144,7 +159,7 @@ Iteration: ${request.iteration + 1}
 Respond with JSON {controlPoints, reasoning}.`
 
   try {
-    const response = await window.puter.ai.chat(userMessage, {
+    const response = await window.puter!.ai.chat(userMessage, {
       model: 'claude-claude-sonnet-4-6',
       system: ADA_SYSTEM_PROMPT,
     })

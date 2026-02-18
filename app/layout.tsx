@@ -33,10 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="flex flex-col min-h-dvh">
-        {/* puter.js — Ada's LLM engine */}
+        {/* puter.js — Ada's LLM engine (afterInteractive = loads after hydration, then Ada polls for it) */}
         <Script
           src="https://js.puter.com/v2/"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
         />
 
         {/* Page content */}

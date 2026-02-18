@@ -22,17 +22,26 @@ export interface ProposalResponse {
 }
 
 // Type declaration for puter.js global
+// puter.ai.chat accepts a string or messages array, plus optional options
 declare global {
   interface Window {
     puter?: {
       ai: {
         chat: (
-          message: string,
-          options?: { model?: string; system?: string }
+          message: string | Array<{ role: string; content: string }>,
+          options?: { model?: string }
         ) => Promise<string | { message: { content: string } }>
       }
     }
   }
+}
+
+function serializeError(err: unknown): string {
+  if (err instanceof Error) return err.message
+  if (typeof err === 'object' && err !== null) {
+    try { return JSON.stringify(err) } catch { return Object.prototype.toString.call(err) }
+  }
+  return String(err)
 }
 
 const ADA_SYSTEM_PROMPT = `You are Ada, a mathematical proposer in the Bézier-Ω-Newton verification system.
@@ -158,10 +167,15 @@ Iteration: ${request.iteration + 1}
 
 Respond with JSON {controlPoints, reasoning}.`
 
+  // Build messages array — puter.js v2 supports OpenAI-style messages
+  const messages = [
+    { role: 'system', content: ADA_SYSTEM_PROMPT },
+    { role: 'user', content: userMessage },
+  ]
+
   try {
-    const response = await window.puter!.ai.chat(userMessage, {
-      model: 'claude-claude-sonnet-4-6',
-      system: ADA_SYSTEM_PROMPT,
+    const response = await window.puter!.ai.chat(messages, {
+      model: 'claude-3-5-sonnet',
     })
 
     const text = typeof response === 'string' ? response : response.message.content
@@ -173,10 +187,21 @@ Respond with JSON {controlPoints, reasoning}.`
       raw: text,
       source: 'ada',
     }
-  } catch (error) {
-    console.error('Ada puter.js call failed, falling back to mock:', error)
-    const mock = mockPropose(request)
-    mock.reasoning = `[Fallback mock — Ada error: ${error instanceof Error ? error.message : String(error)}]`
-    return mock
+  } catch (firstErr) {
+    // Retry with plain string + default model (puter.js fallback)
+    console.warn('Ada: messages array failed, retrying with plain string:', serializeError(firstErr))
+    try {
+      const response = await window.puter!.ai.chat(
+        `${ADA_SYSTEM_PROMPT}\n\n${userMessage}`
+      )
+      const text = typeof response === 'string' ? response : response.message.content
+      const parsed = extractJson(text)
+      return { controlPoints: parsed.controlPoints, reasoning: parsed.reasoning, raw: text, source: 'ada' }
+    } catch (secondErr) {
+      console.error('Ada puter.js call failed entirely:', serializeError(secondErr))
+      const mock = mockPropose(request)
+      mock.reasoning = `[Fallback mock — Ada error: ${serializeError(secondErr)}]`
+      return mock
+    }
   }
 }
